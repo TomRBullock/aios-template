@@ -1,0 +1,39 @@
+/* Eisenhower grid for system/focus.md (written by system/bin/focus.py).
+   The outer [!eisenhower] callout is only a frame: its four nested callouts sit 2x2. */
+.callout[data-callout="eisenhower"] {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0.5em 0 1em;
+  mix-blend-mode: normal;
+}
+.callout[data-callout="eisenhower"] > .callout-title { display: none; }
+.callout[data-callout="eisenhower"] > .callout-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+}
+.callout[data-callout="eisenhower"] > .callout-content > .callout {
+  margin: 0;
+  min-height: 9em;
+}
+.callout[data-callout="eisenhower"] > .callout-content > p { display: none; }
+.callout[data-callout="eisenhower"] .callout .callout-content ul {
+  margin: 0.3em 0 0;
+  padding-inline-start: 1.2em;
+}
+.callout[data-callout="eisenhower"] .callout .callout-content li {
+  margin-bottom: 0.35em;
+  line-height: 1.35;
+}
+.callout[data-callout="eisenhower"] .callout .callout-content li em {
+  opacity: 0.6;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+/* Narrow panes and phones: one column. */
+@media (max-width: 700px) {
+  .callout[data-callout="eisenhower"] > .callout-content { grid-template-columns: minmax(0, 1fr); }
+  .callout[data-callout="eisenhower"] > .callout-content > .callout { min-height: 0; }
+}

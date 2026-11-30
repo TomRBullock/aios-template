@@ -1,0 +1,178 @@
+/* aios focus: Eisenhower grid of pins. Colours come from the active Obsidian theme. */
+.aios-focus {
+  margin: 0.4em 0 1em;
+  font-size: var(--font-ui-small);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.aios-focus-head,
+.aios-focus-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  color: var(--text-muted);
+  padding: 2px 2px 6px;
+}
+.aios-focus-foot { padding: 6px 2px 0; font-size: var(--font-ui-smaller); }
+.aios-focus-date { color: var(--text-normal); font-weight: var(--font-semibold); }
+.aios-focus-note { color: var(--text-warning, var(--color-orange)); }
+.aios-focus-reset { margin-left: auto; display: inline-flex; gap: 12px; }
+.aios-focus-reset a, .aios-focus-done-row a { cursor: pointer; white-space: nowrap; }
+.aios-focus-done-list {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+  padding: 4px 10px;
+  margin-bottom: 8px;
+}
+.aios-focus-done-row { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; color: var(--text-muted); }
+.aios-focus-done-row + .aios-focus-done-row { border-top: 1px solid var(--background-modifier-border); }
+.aios-focus-done-row .aios-focus-dot { position: static; flex: none; width: 8px; height: 8px; border-width: 0; box-shadow: none; cursor: default; }
+.aios-focus-done-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aios-focus-legend { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.aios-focus-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.aios-focus-legend-item .aios-focus-dot { position: static; width: 8px; height: 8px; border-width: 0; box-shadow: none; cursor: default; }
+
+.aios-focus-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  height: clamp(340px, 46vh, 520px);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-primary);
+}
+.aios-focus-quad { position: relative; padding: 6px 10px; overflow: hidden; }
+.aios-focus-quad:nth-child(even) { text-align: right; }
+.aios-focus-pins { position: absolute; inset: 46px 18px 46px 18px; }
+.aios-focus-quad:nth-child(1) { border-right: 1px solid var(--background-modifier-border); border-bottom: 1px solid var(--background-modifier-border); border-top-left-radius: var(--radius-m); }
+.aios-focus-quad:nth-child(2) { border-bottom: 1px solid var(--background-modifier-border); border-top-right-radius: var(--radius-m); }
+.aios-focus-quad:nth-child(3) { border-right: 1px solid var(--background-modifier-border); border-bottom-left-radius: var(--radius-m); }
+.aios-focus-quad:nth-child(4) { border-bottom-right-radius: var(--radius-m); }
+.aios-focus-do { background: rgba(var(--color-red-rgb), 0.07); }
+.aios-focus-plan { background: rgba(var(--color-blue-rgb), 0.06); }
+.aios-focus-quick { background: rgba(var(--color-orange-rgb), 0.06); }
+.aios-focus-ignore { background: var(--background-secondary); }
+.aios-focus-quad-title { font-weight: var(--font-semibold); color: var(--text-normal); letter-spacing: 0.01em; }
+.aios-focus-do .aios-focus-quad-title { color: rgb(var(--color-red-rgb)); }
+.aios-focus-plan .aios-focus-quad-title { color: rgb(var(--color-blue-rgb)); }
+.aios-focus-quick .aios-focus-quad-title { color: rgb(var(--color-orange-rgb)); }
+.aios-focus-quad-sub { color: var(--text-faint); font-size: var(--font-ui-smaller); }
+/* Bottom row: titles sit at the bottom so pins have the room above them. */
+.aios-focus-quad:nth-child(3), .aios-focus-quad:nth-child(4) { display: flex; flex-direction: column; justify-content: flex-end; }
+
+.aios-focus-axis {
+  position: absolute;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  pointer-events: none;
+  background: var(--background-primary);
+  padding: 0 6px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.aios-focus-axis-x { left: 50%; bottom: -8px; transform: translateX(-50%); }
+.aios-focus-axis-y { left: -8px; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); transform-origin: center; margin-left: 8px; }
+
+.aios-focus-pin {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 2;
+  --pin: var(--text-muted);
+}
+.aios-focus-kind-rush { --pin: rgb(var(--color-red-rgb)); }
+.aios-focus-kind-reply { --pin: rgb(var(--color-orange-rgb)); }
+.aios-focus-kind-promise { --pin: rgb(var(--color-purple-rgb)); }
+.aios-focus-kind-issue { --pin: rgb(var(--color-blue-rgb)); }
+.aios-focus-kind-branch { --pin: rgb(var(--color-green-rgb)); }
+.aios-focus-kind-review { --pin: rgb(var(--color-cyan-rgb)); }
+.aios-focus-dot {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--pin);
+  border: 2px solid var(--background-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  cursor: grab;
+  transition: transform 80ms ease;
+  touch-action: none;
+}
+.aios-focus-pin.is-moved .aios-focus-dot { box-shadow: 0 0 0 2px var(--pin), 0 1px 3px rgba(0, 0, 0, 0.25); }
+.aios-focus-label {
+  position: absolute;
+  left: 11px;
+  top: -9px;
+  line-height: 18px;
+  white-space: nowrap;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+  cursor: grab;
+  touch-action: none;
+}
+.aios-focus-pin.aios-focus-label-left .aios-focus-label { left: auto; right: 11px; }
+.aios-focus-pin:hover, .aios-focus-pin.is-dragging { z-index: 20; }
+.aios-focus-pin:hover .aios-focus-dot { transform: scale(1.25); }
+.aios-focus-pin:hover .aios-focus-label { font-weight: var(--font-semibold); }
+.aios-focus-pin.is-dragging .aios-focus-dot, .aios-focus-pin.is-dragging .aios-focus-label { cursor: grabbing; }
+
+/* The card that opens on hover. It touches the pin, so the pointer can travel onto it. */
+.aios-focus-tip {
+  display: none;
+  position: absolute;
+  left: -10px;
+  top: 9px;
+  width: 300px;
+  max-width: 60vw;
+  padding: 10px 12px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border-hover);
+  border-left: 3px solid var(--pin);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  line-height: 1.4;
+  white-space: normal;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.aios-focus-pin:hover .aios-focus-tip { display: block; }
+.aios-focus-pin.is-dragging .aios-focus-tip { display: none; }
+.aios-focus-pin.aios-focus-flip-x .aios-focus-tip { left: auto; right: -10px; }
+.aios-focus-pin.aios-focus-flip-y .aios-focus-tip { top: auto; bottom: 9px; }
+.aios-focus-tip-kind { color: var(--pin); font-size: var(--font-ui-smaller); font-weight: var(--font-semibold); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+.aios-focus-tip-why { color: var(--text-muted); margin-top: 6px; font-size: var(--font-ui-smaller); }
+.aios-focus-tip-actions { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.aios-focus-tip-actions a { cursor: pointer; }
+.aios-focus-hint { margin-left: auto; color: var(--text-faint); font-size: var(--font-ui-smaller); }
+.aios-focus-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-faint); pointer-events: none; }
+.aios-focus > .aios-focus-empty { position: static; padding: 1em; }
+
+/* Past days. Done pins carry a green ring; everything is read-only. */
+.aios-focus-step { cursor: pointer; padding: 0 4px; font-size: 1.2em; line-height: 1; text-decoration: none; color: var(--text-muted); }
+.aios-focus-step:hover { color: var(--text-normal); }
+.aios-focus-step.is-off { opacity: 0.25; cursor: default; pointer-events: none; }
+.aios-focus-note.is-plain { color: var(--text-muted); }
+.aios-focus.is-snapshot .aios-focus-dot, .aios-focus.is-snapshot .aios-focus-label { cursor: pointer; }
+.aios-focus-pin.is-done .aios-focus-dot,
+.aios-focus-legend-item.is-done .aios-focus-dot {
+  box-shadow: 0 0 0 2px var(--background-primary), 0 0 0 4.5px rgb(var(--color-green-rgb));
+}
+.aios-focus-legend-item.is-done .aios-focus-dot { background: var(--text-faint); margin: 0 3px; }
+.aios-focus-pin.is-done .aios-focus-label { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--text-faint); }
+.aios-focus-tip-done { color: rgb(var(--color-green-rgb)); font-weight: var(--font-semibold); margin-top: 4px; font-size: var(--font-ui-smaller); }
+.aios-focus-pin.is-done .aios-focus-label { left: 15px; }
+.aios-focus-pin.is-done.aios-focus-label-left .aios-focus-label { left: auto; right: 15px; }
+.aios-focus-done-why { color: rgb(var(--color-green-rgb)); }
+.aios-focus-refresh { margin-left: auto; cursor: pointer; white-space: nowrap; }
+.aios-focus-refresh.is-busy { cursor: default; color: var(--text-faint); text-decoration: none; }
+.aios-focus-refresh + .aios-focus-reset { margin-left: 0; }

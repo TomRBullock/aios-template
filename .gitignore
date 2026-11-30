@@ -1,0 +1,35 @@
+# Obsidian per-machine state (keep app.json, appearance.json, hotkeys, plugins config)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.obsidian/plugins/*/data.json
+
+# macOS
+.DS_Store
+
+# Claude Code local-only
+.claude/settings.local.json
+
+# Secrets never live here
+*.env
+*.pem
+*.key
+system/logs/morning-brief/
+system/logs/sessions/
+system/logs/linear/
+system/linear/.last-sync
+system/logs/.sessions-cache.json
+system/logs/.health-notified
+system/logs/vault-commit.log
+system/linear/issues.json
+system/focus.json
+system/logs/standup.log
+system/logs/updater.log
+system/logs/.updater-ok
+system/logs/.updater-lock
+system/logs/updater-launchd.log
+system/logs/releases.log
+system/releases.json
+system/logs/decisions.log
+system/logs/.decisions-cache.json
+system/decisions/.lock

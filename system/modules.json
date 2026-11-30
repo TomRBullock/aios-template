@@ -1,0 +1,10 @@
+{
+  "_comment": "Turn a module on once you have set it up (see README). Off modules are skipped by the hooks, the morning job and the health check.",
+  "slack_brief": false,
+  "linear": false,
+  "standup": false,
+  "releases": false,
+  "updater": false,
+  "agent_suite": false,
+  "backup": false
+}

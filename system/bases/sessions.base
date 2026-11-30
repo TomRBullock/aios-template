@@ -1,0 +1,51 @@
+filters:
+  and:
+    - note.type == "session"
+properties:
+  note.done:
+    displayName: Done
+  note.title:
+    displayName: Session
+  note.where:
+    displayName: Where
+  note.started:
+    displayName: Started
+  note.last_active:
+    displayName: Last active
+  note.resume:
+    displayName: Resume
+  note.task:
+    displayName: Task
+views:
+  - type: table
+    name: Open
+    filters:
+      and:
+        - done != true
+    order:
+      - done
+      - title
+      - where
+      - started
+      - last_active
+      - resume
+      - task
+    sort:
+      - property: last_active
+        direction: DESC
+    columnSize:
+      note.title: 358
+  - type: table
+    name: Done
+    filters:
+      and:
+        - note.done == true
+    order:
+      - title
+      - where
+      - started
+      - last_active
+      - resume
+    sort:
+      - property: last_active
+        direction: DESC

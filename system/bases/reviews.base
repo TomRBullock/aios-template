@@ -1,0 +1,18 @@
+filters:
+  and:
+    - file.folder == "daily"
+    - file.hasTag("review")
+properties:
+  note.title:
+    displayName: Week
+  note.created:
+    displayName: Written
+views:
+  - type: table
+    name: Reviews
+    order:
+      - note.title
+      - note.created
+    sort:
+      - property: note.created
+        direction: DESC

@@ -1,0 +1,21 @@
+filters:
+  and:
+    - file.folder == "inbox"
+    - file.ext == "md"
+properties:
+  note.title:
+    displayName: Title
+  note.created:
+    displayName: Captured
+  note.tags:
+    displayName: Tags
+views:
+  - type: table
+    name: Inbox
+    order:
+      - note.title
+      - note.created
+      - note.tags
+    sort:
+      - property: note.created
+        direction: DESC

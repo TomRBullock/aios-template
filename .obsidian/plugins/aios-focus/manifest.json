@@ -1,0 +1,9 @@
+{
+  "id": "aios-focus",
+  "name": "aios focus",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Draws the Eisenhower grid from system/focus.json as pins you can hover, open and drag. Local to this vault.",
+  "author": "aios",
+  "isDesktopOnly": false
+}

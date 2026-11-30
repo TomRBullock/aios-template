@@ -1,0 +1,90 @@
+filters:
+  and:
+    - note.type == "task"
+properties:
+  note.title:
+    displayName: Task
+  note.status:
+    displayName: Status
+  note.next:
+    displayName: Next step
+  note.updated:
+    displayName: Last touched
+  note.repo:
+    displayName: Repo
+  note.branch:
+    displayName: Branch
+  note.linear:
+    displayName: Linear
+  note.linear_state:
+    displayName: Linear state
+  note.done:
+    displayName: Done
+  note.tracked:
+    displayName: Tracked in
+views:
+  - type: table
+    name: In progress
+    filters:
+      and:
+        - note.kind == "branch"
+        - note.status != "done"
+        - note.done != true
+        - or:
+            - note.tracked == "linear"
+            - date(note.updated) >= today() - "14d"
+    order:
+      - done
+      - title
+      - status
+      - linear
+      - linear_state
+      - next
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+    columnSize:
+      note.title: 359
+      note.status: 99
+  - type: table
+    name: Stale
+    filters:
+      and:
+        - note.kind == "branch"
+        - note.status != "done"
+        - note.done != true
+        - note.tracked != "linear"
+        - date(note.updated) < today() - "14d"
+    order:
+      - done
+      - title
+      - next
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+  - type: table
+    name: Trunk and workspace logs
+    filters:
+      and:
+        - note.kind != "branch"
+    order:
+      - title
+      - next
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+  - type: table
+    name: Done
+    filters:
+      or:
+        - note.status == "done"
+        - note.done == true
+    order:
+      - title
+      - updated
+    sort:
+      - property: updated
+        direction: DESC

@@ -1,0 +1,11 @@
+{
+ "dir": "~/code/your-team/services",
+ "staging_branch": "dev",
+ "prod_branches": [
+  "master",
+  "main"
+ ],
+ "extra": [],
+ "exclude": [],
+ "strip_prefix": ""
+}

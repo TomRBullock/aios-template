@@ -1,0 +1,17 @@
+{
+  "workspace": "your-linear-workspace",
+  "mcp": "https://mcp.linear.app/mcp",
+  "keychain_service": "aios-linear-mcp",
+  "me": "",
+  "work_orgs": [
+    "your-work-github-org"
+  ],
+  "default_team": "ENG",
+  "auto_start": true,
+  "started_state": "In Progress",
+  "blocked_states": [
+    "On Hold"
+  ],
+  "sync_ttl_minutes": 15,
+  "queue_note": "tasks/linear.md"
+}

@@ -1,0 +1,11 @@
+{
+ "match": "Team Daily",
+ "fallback_weekdays": [
+  0,
+  2,
+  4
+ ],
+ "fallback_time": "09:00",
+ "look_back_days": 10,
+ "look_ahead_days": 14
+}

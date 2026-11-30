@@ -1,0 +1,9 @@
+{
+  "id": "aios-releases",
+  "name": "aios releases",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Draws system/releases.json as cards: which services have changes in dev not yet in prod, with buttons to each repo's Actions. Local to this vault.",
+  "author": "aios",
+  "isDesktopOnly": false
+}

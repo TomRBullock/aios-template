@@ -1,0 +1,19 @@
+# Warp launch configuration for aios.
+# Symlinked to ~/.warp/launch_configurations/aios.yaml. Open with
+# Warp > Launch Configurations > aios (or the command palette).
+# The cwd is absolute because Warp does not expand ~ here; adjust on a new machine.
+---
+name: aios
+windows:
+  - tabs:
+      - title: aios
+        color: blue
+        layout:
+          split_direction: vertical
+          panes:
+            - cwd: __HOME__/aios
+              commands:
+                - exec: claude
+            - cwd: __HOME__/aios
+              commands:
+                - exec: git status --short && ls

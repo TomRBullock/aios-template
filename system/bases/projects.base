@@ -1,0 +1,44 @@
+filters:
+  and:
+    - note.type == "project"
+properties:
+  note.title:
+    displayName: Project
+  note.status:
+    displayName: Status
+  note.next:
+    displayName: Next action
+  note.updated:
+    displayName: Updated
+views:
+  - type: table
+    name: Active
+    filters:
+      and:
+        - note.status == "active"
+    order:
+      - note.title
+      - note.next
+      - note.updated
+    sort:
+      - property: note.updated
+        direction: DESC
+  - type: table
+    name: Stalled
+    filters:
+      and:
+        - note.status == "stalled"
+    order:
+      - note.title
+      - note.next
+      - note.updated
+    sort:
+      - property: note.updated
+        direction: ASC
+  - type: table
+    name: All
+    order:
+      - note.title
+      - note.status
+      - note.next
+      - note.updated

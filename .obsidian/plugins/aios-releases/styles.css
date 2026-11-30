@@ -1,0 +1,209 @@
+/* aios releases: every service a full-width row, in alphabetical order. A service with changes
+   waiting is a card, the rest are slim rows; a row opens to list its pull requests.
+   Colours come from the active Obsidian theme. */
+.aios-rel { margin: 0.4em 0 1em; font-size: var(--font-ui-small); }
+.aios-rel-head { display: flex; align-items: center; gap: 12px; padding: 0 2px 8px; }
+.aios-rel-count { font-weight: var(--font-semibold); color: var(--text-normal); }
+.aios-rel-count.is-clear { color: rgb(var(--color-green-rgb)); }
+.aios-rel-total { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.aios-rel-checked { margin-left: auto; color: var(--text-faint); font-size: var(--font-ui-smaller); }
+.aios-rel-again { width: 24px; height: 24px; border-color: transparent; background: none; }
+.aios-rel-again.is-busy { cursor: default; color: var(--text-faint); }
+.aios-rel-again.is-busy svg { animation: aios-rel-spin 1s linear infinite; }
+@keyframes aios-rel-spin { to { transform: rotate(360deg); } }
+
+.aios-rel-list { display: flex; flex-direction: column; gap: 5px; }
+
+/* Every service is one full-width row: a line, and under it the pull requests when open. */
+.aios-rel-row {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-primary);
+  overflow: hidden;
+}
+.aios-rel-line { display: flex; align-items: center; gap: 6px 12px; min-width: 0; }
+.aios-rel-line.can-open { cursor: pointer; }
+.aios-rel-line.can-open:hover { background: var(--background-modifier-hover); }
+.aios-rel-chev { flex: none; display: inline-flex; width: 16px; color: var(--text-faint); }
+.aios-rel-chev svg { width: 14px; height: 14px; }
+.aios-rel-chev.is-none { visibility: hidden; }
+
+/* A service with changes waiting: a card with a coloured edge. */
+.aios-rel-card { border-left: 3px solid rgb(var(--color-blue-rgb)); }
+.aios-rel-card.is-late { border-left-color: rgb(var(--color-orange-rgb)); }
+.aios-rel-card > .aios-rel-line { flex-wrap: wrap; padding: 7px 10px 7px 8px; }
+.aios-rel-id { flex: 0 0 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.aios-rel-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.aios-rel-name {
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aios-rel-name:hover { color: var(--text-accent); text-decoration: none; }
+.aios-rel-card .aios-rel-name { font-size: var(--font-ui-medium); }
+.aios-rel-badge {
+  flex: none;
+  padding: 0 7px;
+  border-radius: 10px;
+  background: rgba(var(--color-blue-rgb), 0.12);
+  color: rgb(var(--color-blue-rgb));
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+}
+.aios-rel-card.is-late .aios-rel-badge { background: rgba(var(--color-orange-rgb), 0.14); color: rgb(var(--color-orange-rgb)); }
+.aios-rel-meta { display: flex; flex-direction: column; gap: 1px; color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.aios-rel-card.is-late .aios-rel-since { color: rgb(var(--color-orange-rgb)); font-weight: var(--font-semibold); }
+.aios-rel-versions { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-monospace); white-space: nowrap; }
+.aios-rel-ver.is-next { color: var(--text-normal); }
+.aios-rel-arrow { color: var(--text-faint); }
+
+.aios-rel-changes { list-style: none; margin: 0; padding: 0; flex: 1 1 260px; min-width: 0; }
+.aios-rel-changes li {
+  margin: 0;
+  padding: 1px 0;
+  color: var(--text-normal);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aios-rel-changes li::before { content: none; }
+.aios-rel-changes li.aios-rel-more { color: var(--text-faint); font-size: var(--font-ui-smaller); }
+.aios-rel-type {
+  display: inline-block;
+  min-width: 34px;
+  margin-right: 7px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: 0.82em;
+  text-align: center;
+}
+.aios-rel-type-feat { background: rgba(var(--color-green-rgb), 0.14); color: rgb(var(--color-green-rgb)); }
+.aios-rel-type-fix { background: rgba(var(--color-red-rgb), 0.12); color: rgb(var(--color-red-rgb)); }
+
+/* A service with nothing to release: a slim, quiet row. */
+.aios-rel-slim { background: var(--background-secondary); font-size: var(--font-ui-smaller); }
+.aios-rel-slim > .aios-rel-line { padding: 2px 6px 2px 8px; }
+.aios-rel-slim .aios-rel-name { flex: 0 0 220px; font-weight: var(--font-normal); color: var(--text-muted); }
+.aios-rel-slim .aios-rel-name:hover { color: var(--text-normal); }
+.aios-rel-state { color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aios-rel-slim.is-released .aios-rel-state { color: rgb(var(--color-green-rgb)); }
+.aios-rel-slim.is-error .aios-rel-state { color: var(--text-error); }
+
+/* The right-hand end of a row: the pull request count, then icon buttons. */
+.aios-rel-actions { display: flex; align-items: center; gap: 4px; flex: none; margin-left: auto; }
+.aios-rel-ico { display: inline-flex; }
+.aios-rel-ico svg { width: 13px; height: 13px; }
+.aios-rel-prs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 40px;
+  justify-content: center;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+}
+.aios-rel-prs.is-none { background: none; color: var(--text-faint); font-weight: var(--font-normal); }
+.aios-rel-prs.is-ask { background: rgba(var(--color-orange-rgb), 0.16); color: rgb(var(--color-orange-rgb)); }
+.aios-rel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: pointer;
+}
+.aios-rel-btn svg { width: 15px; height: 15px; }
+.aios-rel-btn:hover { background: var(--background-modifier-hover); color: var(--text-normal); text-decoration: none; }
+.aios-rel-btn.is-primary { background: var(--interactive-accent); border-color: var(--interactive-accent); color: var(--text-on-accent); }
+.aios-rel-btn.is-primary:hover { background: var(--interactive-accent-hover); color: var(--text-on-accent); }
+.aios-rel-slim .aios-rel-btn { width: 22px; height: 22px; border-color: transparent; background: none; color: var(--text-faint); }
+.aios-rel-slim .aios-rel-btn svg { width: 13px; height: 13px; }
+.aios-rel-slim .aios-rel-btn:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+
+/* The pull requests of an open row. */
+.aios-rel-panel {
+  padding: 2px 10px 8px 30px;
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  font-size: var(--font-ui-small);
+}
+.aios-rel-group {
+  margin-top: 8px;
+  padding-bottom: 2px;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.aios-rel-pr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border-radius: var(--radius-s);
+  color: var(--text-normal);
+  text-decoration: none;
+  cursor: pointer;
+}
+.aios-rel-pr:hover { background: var(--background-modifier-hover); text-decoration: none; }
+.aios-rel-pr-ico { flex: none; color: rgb(var(--color-green-rgb)); }
+.aios-rel-pr.is-draft .aios-rel-pr-ico { color: var(--text-faint); }
+.aios-rel-pr-title { flex: 0 1 auto; min-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aios-rel-pr.is-draft .aios-rel-pr-title { color: var(--text-muted); }
+.aios-rel-pr-num { color: var(--text-muted); font-family: var(--font-monospace); font-size: 0.92em; }
+.aios-rel-pr-tags { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+.aios-rel-pr-by { color: var(--text-faint); font-size: var(--font-ui-smaller); }
+.aios-rel-tag {
+  padding: 0 6px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 0.82em;
+  white-space: nowrap;
+}
+.aios-rel-tag.is-ask { border-color: transparent; background: rgba(var(--color-orange-rgb), 0.16); color: rgb(var(--color-orange-rgb)); font-weight: var(--font-semibold); }
+.aios-rel-tag.is-team { border-color: transparent; background: rgba(var(--color-blue-rgb), 0.12); color: rgb(var(--color-blue-rgb)); }
+.aios-rel-tag.is-bad { border-color: transparent; background: rgba(var(--color-red-rgb), 0.12); color: rgb(var(--color-red-rgb)); }
+.aios-rel-pr-status { display: inline-flex; align-items: center; gap: 10px; flex: none; margin-left: auto; padding-left: 8px; }
+.aios-rel-pill { display: inline-flex; align-items: center; gap: 3px; font-size: var(--font-ui-smaller); white-space: nowrap; color: var(--text-faint); }
+.aios-rel-pill.is-good { color: rgb(var(--color-green-rgb)); }
+.aios-rel-pill.is-bad { color: rgb(var(--color-red-rgb)); }
+.aios-rel-pill.is-wait { color: rgb(var(--color-orange-rgb)); }
+.aios-rel-pr-status .aios-rel-pill:first-child { min-width: 118px; }
+.aios-rel-pr-status .aios-rel-pill:nth-child(2) { min-width: 34px; }
+.aios-rel-pr-status .aios-rel-pill:nth-child(3) { min-width: 30px; }
+.aios-rel-pr-age { min-width: 26px; text-align: right; color: var(--text-faint); font-size: var(--font-ui-smaller); }
+
+/* Under the services: pull requests in other repos. */
+.aios-rel-else { margin-top: 12px; }
+.aios-rel-else-head { padding: 0 2px 6px; color: var(--text-normal); font-weight: var(--font-semibold); }
+.aios-rel-else-panel { padding: 0 10px 8px 12px; border-top: 1px solid var(--background-modifier-border); }
+.aios-rel-pr-repo {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: 0.82em;
+  white-space: nowrap;
+}
