@@ -33,3 +33,7 @@ system/releases.json
 system/logs/decisions.log
 system/logs/.decisions-cache.json
 system/decisions/.lock
+
+# Python
+__pycache__/
+*.pyc

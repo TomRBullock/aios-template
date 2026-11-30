@@ -206,34 +206,62 @@ SEARCHES = {"mine": "is:pr is:open archived:false author:@me",
 
 
 def pull_requests(repos):
-    """Open pull requests for every service, in one GitHub call: {owner/name: [pr, ...]}, and the user's login.
+    """Open pull requests for every service, in a few small GitHub calls: {owner/name: [pr, ...]}, and the user's login.
     Each PR carries what GitHub's own list shows: review state, checks, comments, draft, conflicts."""
-    parts = []
+    repo_parts = []
     for i, repo in enumerate(repos):
         owner, name = repo.split("/")
-        parts.append('r%d: repository(owner: "%s", name: "%s") { pullRequests(states: OPEN, first: 15, '
-                     'orderBy: {field: UPDATED_AT, direction: DESC}) { nodes { %s } } }' % (i, owner, name, PR_FIELDS))
-    # Kept small on purpose: the plugin asks this every 30 seconds while the section is on screen, and
-    # at this size it costs about 12 of GitHub's 5,000 points an hour each time.
+        repo_parts.append('r%d: repository(owner: "%s", name: "%s") { pullRequests(states: OPEN, first: 15, '
+                          'orderBy: {field: UPDATED_AT, direction: DESC}) { nodes { %s } } }' % (i, owner, name, PR_FIELDS))
     # Beyond the services: everything the user has open anywhere, and everything waiting on their review.
     searches = dict(SEARCHES)
     # GitHub's "review-requested:@me" leaves out requests made to a team, so each of the user's teams is asked for.
     for n, team in enumerate(TEAMS):
         searches["team%d" % n] = "is:pr is:open archived:false team-review-requested:%s -author:@me" % team
-    for alias, search in searches.items():
-        parts.append('%s: search(query: "%s", type: ISSUE, first: %d) { nodes { ... on PullRequest { '
-                     'repository { nameWithOwner } %s } } }' % (alias, search, 25 if alias in SEARCHES else 10, PR_FIELDS))
-    query = "query { viewer { login } rateLimit { cost remaining } %s }" % " ".join(parts)
-    try:
-        out = subprocess.run(["gh", "api", "graphql", "-f", "query=" + query], capture_output=True, text=True,
-                             timeout=90, env=ENV, stdin=subprocess.DEVNULL)
-        data = json.loads(out.stdout).get("data") or {}
-    except Exception as e:
-        log("pull requests: %s" % e)
-        return None, ""
-    if not data:
-        log("pull requests: no data: %s" % " ".join((out.stderr or out.stdout).split())[:160])
-        return None, ""
+    search_parts = ['%s: search(query: "%s", type: ISSUE, first: %d) { nodes { ... on PullRequest { '
+                    'repository { nameWithOwner } %s } } }' % (alias, search, 25 if alias in SEARCHES else 10, PR_FIELDS)
+                    for alias, search in searches.items()]
+    # Several small calls side by side, not one large one: GitHub gives a query ten seconds, and the
+    # services with every search in a single query ran past that (HTTP 504) once the teams were added.
+    # The plugin asks every 30 seconds while the section is on screen; together they cost about 15 of
+    # GitHub's 5,000 points an hour each time.
+    chunks = [repo_parts[i:i + 8] for i in range(0, len(repo_parts), 8)]
+    first_search = len(chunks)
+    chunks += [search_parts[i:i + 3] for i in range(0, len(search_parts), 3)]
+
+    def ask(parts):
+        query = "query { viewer { login } rateLimit { cost remaining } %s }" % " ".join(parts)
+        why = ""
+        for _ in range(2):              # once more on a timeout or a bad gateway
+            try:
+                out = subprocess.run(["gh", "api", "graphql", "-f", "query=" + query], capture_output=True, text=True,
+                                     timeout=60, env=ENV, stdin=subprocess.DEVNULL)
+                got = json.loads(out.stdout).get("data") if out.stdout.lstrip().startswith("{") else None
+                if got:
+                    return got, ""
+                why = " ".join((out.stderr or out.stdout).split())[:160]
+            except Exception as e:
+                why = str(e)
+        return None, why
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        answers = list(pool.map(ask, chunks))
+    data, missed = {}, []
+    for n, (got, why) in enumerate(answers):
+        if got is None and n < first_search:
+            log("pull requests: %s" % why)          # without the services there is nothing to show
+            return None, ""
+        if got is None:
+            missed.append(why)
+            continue
+        cost = (data.get("rateLimit") or {}).get("cost", 0) + (got.get("rateLimit") or {}).get("cost", 0)
+        left = min((data.get("rateLimit") or got["rateLimit"])["remaining"], got["rateLimit"]["remaining"]) \
+            if got.get("rateLimit") else None
+        data.update(got)
+        if left is not None:
+            data["rateLimit"] = {"cost": cost, "remaining": left}
+    if missed:
+        log("pull requests: %d of %d searches outside the services failed: %s" % (len(missed), len(chunks) - first_search, missed[0]))
     me = (data.get("viewer") or {}).get("login", "")
     RATE.update(data.get("rateLimit") or {})
     found = {}
@@ -431,6 +459,12 @@ def main(argv):
         old_data.pop("checked", None)
     except Exception:
         old_data = None
+    if prs is None and old_data and old_data.get("prs_known"):
+        # GitHub did not answer for the pull requests: keep the ones last seen (prs_checked says when).
+        kept = {s["repo"]: s.get("prs", []) for s in old_data.get("services", [])}
+        for row in data["services"]:
+            row["prs"] = kept.get(row["repo"], [])
+        data.update({k: old_data.get(k) for k in ("me", "prs_known", "elsewhere", "prs_checked")})
     json.dump(dict(data, checked=NOW.strftime("%FT%H:%M")), open(DATA + ".tmp", "w"), indent=1)
     os.replace(DATA + ".tmp", DATA)
     try:
