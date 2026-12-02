@@ -30,7 +30,7 @@ STALE_DAYS working days is flagged.
 
 Run by the updater every 30 minutes and by the morning job; read only; safe by hand.
 """
-import concurrent.futures, datetime, json, os, re, subprocess, sys
+import base64, concurrent.futures, datetime, json, os, re, subprocess, sys
 
 HOME = os.path.expanduser("~")
 VAULT = os.path.join(HOME, "aios")
@@ -201,8 +201,9 @@ def shape(p, me):
 
 RATE = {}   # what the last pull request query cost, and what is left of the hour's allowance
 ELSEWHERE = []   # the user's open pull requests, and ones waiting on their review, in repos that are not their services
-SEARCHES = {"mine": "is:pr is:open archived:false author:@me",
-            "asked": "is:pr is:open archived:false review-requested:@me"}
+SEARCHES = {"mine": "is:pr is:open archived:false author:@me sort:updated-desc",
+            "asked": "is:pr is:open archived:false review-requested:@me sort:updated-desc"}
+MINE_PAGE = 9   # pull requests per call when asking for the user's own: about five seconds each
 
 
 def pull_requests(repos):
@@ -218,19 +219,27 @@ def pull_requests(repos):
     # GitHub's "review-requested:@me" leaves out requests made to a team, so each of the user's teams is asked for.
     for n, team in enumerate(TEAMS):
         searches["team%d" % n] = "is:pr is:open archived:false team-review-requested:%s -author:@me" % team
-    search_parts = ['%s: search(query: "%s", type: ISSUE, first: %d) { nodes { ... on PullRequest { '
-                    'repository { nameWithOwner } %s } } }' % (alias, search, 25 if alias in SEARCHES else 10, PR_FIELDS)
-                    for alias, search in searches.items()]
+    def part(alias, first, skip=0):
+        # A search cursor is only a position, so later pages can be asked for alongside the first.
+        after = ', after: "%s"' % base64.b64encode(("cursor:%d" % skip).encode()).decode() if skip else ""
+        return '%s: search(query: "%s", type: ISSUE, first: %d%s) { nodes { ... on PullRequest { ' \
+               'repository { nameWithOwner } %s } } }' % (alias, searches[alias], first, after, PR_FIELDS)
+
     # Several small calls side by side, not one large one: GitHub gives a query ten seconds, and the
     # services with every search in a single query ran past that (HTTP 504) once the teams were added.
-    # The plugin asks every 30 seconds while the section is on screen; together they cost about 15 of
-    # GitHub's 5,000 points an hour each time.
-    chunks = [repo_parts[i:i + 8] for i in range(0, len(repo_parts), 8)]
-    first_search = len(chunks)
-    chunks += [search_parts[i:i + 3] for i in range(0, len(search_parts), 3)]
+    # A search costs about three seconds plus a quarter of a second for each pull request it returns,
+    # so the user's own pull requests, which can be many, are asked for a page at a time.
+    # The plugin asks every 30 seconds while the section is on screen; together the calls cost about
+    # 10 of GitHub's 5,000 points an hour each time.
+    jobs = [("", repo_parts[i:i + 8]) for i in range(0, len(repo_parts), 8)]
+    jobs += [("mine", [part("mine", min(MINE_PAGE, 25 - skip), skip)]) for skip in range(0, 25, MINE_PAGE)]
+    jobs.append(("asked", [part("asked", 25)]))
+    team_aliases = [a for a in searches if a not in SEARCHES]
+    for i in range(0, len(team_aliases), 4):
+        jobs.append((",".join(team_aliases[i:i + 4]), [part(a, 10) for a in team_aliases[i:i + 4]]))
 
-    def ask(parts):
-        query = "query { viewer { login } rateLimit { cost remaining } %s }" % " ".join(parts)
+    def ask(job):
+        query = "query { viewer { login } rateLimit { cost remaining } %s }" % " ".join(job[1])
         why = ""
         for _ in range(2):              # once more on a timeout or a bad gateway
             try:
@@ -244,24 +253,29 @@ def pull_requests(repos):
                 why = str(e)
         return None, why
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        answers = list(pool.map(ask, chunks))
-    data, missed = {}, []
-    for n, (got, why) in enumerate(answers):
-        if got is None and n < first_search:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        answers = list(pool.map(ask, jobs))
+    data, nodes, failed, cost, left = {}, {}, {}, 0, None
+    for (aliases, _), (got, why) in zip(jobs, answers):
+        if got is None and not aliases:
             log("pull requests: %s" % why)          # without the services there is nothing to show
             return None, ""
         if got is None:
-            missed.append(why)
+            for alias in aliases.split(","):
+                failed[alias] = why
             continue
-        cost = (data.get("rateLimit") or {}).get("cost", 0) + (got.get("rateLimit") or {}).get("cost", 0)
-        left = min((data.get("rateLimit") or got["rateLimit"])["remaining"], got["rateLimit"]["remaining"]) \
-            if got.get("rateLimit") else None
-        data.update(got)
-        if left is not None:
-            data["rateLimit"] = {"cost": cost, "remaining": left}
-    if missed:
-        log("pull requests: %d of %d searches outside the services failed: %s" % (len(missed), len(chunks) - first_search, missed[0]))
+        rate = got.pop("rateLimit", None) or {}
+        cost += rate.get("cost", 0)
+        if rate.get("remaining") is not None:
+            left = rate["remaining"] if left is None else min(left, rate["remaining"])
+        if aliases:
+            for alias in aliases.split(","):
+                nodes.setdefault(alias, []).extend((got.get(alias) or {}).get("nodes") or [])
+            data.setdefault("viewer", got.get("viewer"))
+        else:
+            data.update(got)
+    data["rateLimit"] = {"cost": cost, "remaining": left}
+    via = lambda alias: alias if alias in SEARCHES else "team:" + TEAMS[int(alias[4:])]
     me = (data.get("viewer") or {}).get("login", "")
     RATE.update(data.get("rateLimit") or {})
     found = {}
@@ -270,16 +284,20 @@ def pull_requests(repos):
         for p in ((data.get("r%d" % i) or {}).get("pullRequests") or {}).get("nodes") or []:
             prs.append(shape(p, me))
         found[repo] = prs
+    try:
+        before = json.load(open(DATA)).get("elsewhere") or []
+    except Exception:
+        before = []
     del ELSEWHERE[:]
     seen = set()
     for alias in searches:
-        for p in (data.get(alias) or {}).get("nodes") or []:
+        for p in nodes.get(alias, []):
             repo = (p.get("repository") or {}).get("nameWithOwner", "")
             if not p.get("url") or not repo or repo in found or p["url"] in seen:
                 continue
-            seen.add(p["url"])
             pr = shape(p, me)
             pr["repo"] = repo
+            pr["via"] = via(alias)
             if alias == "asked":
                 pr["asked_me"] = True
             elif alias != "mine":
@@ -288,7 +306,17 @@ def pull_requests(repos):
                     continue
                 pr["asked_me"] = True
                 pr["asked_team"] = pr["asked_team"] or TEAMS[int(alias[4:])].split("/")[-1]
+            seen.add(p["url"])
             ELSEWHERE.append(pr)
+    if failed:
+        # A search GitHub did not answer keeps the pull requests it found last time, so the list
+        # does not empty and refill with every bad answer.
+        lost = set(via(alias) for alias in failed)
+        for pr in before:
+            if pr.get("via", "mine") in lost and pr.get("url") not in seen and pr.get("repo") not in found:
+                seen.add(pr["url"])
+                ELSEWHERE.append(pr)
+        log("pull requests: no answer for %s, kept what was known: %s" % (", ".join(sorted(lost)), list(failed.values())[0]))
     ELSEWHERE.sort(key=lambda pr: pr["updated"], reverse=True)
     return found, me
 
